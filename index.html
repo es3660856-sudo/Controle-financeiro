@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Controle Financeiro</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --card:#111827;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --line:#334155;
+      --green:#22c55e;
+      --red:#ef4444;
+      --blue:#3b82f6;
+      --yellow:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg,#0f172a,#111827);
+      color:var(--text);
+      padding:20px;
+    }
+    .container{
+      max-width:1100px;
+      margin:auto;
+    }
+    h1{margin:0 0 10px 0}
+    .small{color:var(--muted); font-size:13px; margin-bottom:16px}
+    .topbar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+    .topbar button{
+      width:auto;
+      padding:10px 14px;
+      border:none;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:bold;
+    }
+    .btn-green{background:var(--green); color:#fff}
+    .btn-red{background:var(--red); color:#fff}
+    .btn-yellow{background:var(--yellow); color:#111827}
+    .btn-blue{background:var(--blue); color:#fff}
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+      gap:12px;
+      margin-bottom:16px;
+    }
+    .stat{
+      background:rgba(15,23,42,.9);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+    }
+    .stat span{
+      display:block;
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:6px;
+    }
+    .stat strong{font-size:20px}
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+      gap:16px;
+      margin-bottom:16px;
+    }
+    .card{
+      background:rgba(17,24,39,.95);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:16px;
+      box-shadow:0 8px 24px rgba(0,0,0,.25);
+    }
+    label{
+      display:block;
+      font-size:14px;
+      margin:10px 0 6px;
+      color:#cbd5e1;
+    }
+    input, select{
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      background:#0b1220;
+      color:var(--text);
+      outline:none;
+    }
+    button.action{
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      border:none;
+      cursor:pointer;
+      margin-top:12px;
+      font-weight:bold;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      overflow:hidden;
+      border-radius:12px;
+    }
+    th, td{
+      border-bottom:1px solid var(--line);
+      padding:10px;
+      text-align:left;
+      font-size:14px;
+      vertical-align:top;
+    }
+    th{color:#cbd5e1;background:#0b1220}
+    .actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .actions button{
+      width:auto;
+      padding:8px 10px;
+      margin-top:0;
+      border:none;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:bold;
+    }
+    .muted{color:var(--muted)}
+    .divider{
+      height:1px;
+      background:var(--line);
+      margin:14px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Controle Financeiro</h1>
+    <div class="small">Cadastre dívidas como “Luz 380” e depois lance depósitos/abatimentos para ir baixando o saldo.</div>
+
+    <div class="topbar">
+      <button class="btn-green" onclick="focarNovaDivida()">Nova dívida</button>
+      <button class="btn-yellow" onclick="exemplo()">Carregar exemplo</button>
+      <button class="btn-red" onclick="limparTudo()">Limpar tudo</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>Total de dívidas</span><strong id="totalDividas">R$ 0,00</strong></div>
+      <div class="stat"><span>Total pago</span><strong id="totalPago">R$ 0,00</strong></div>
+      <div class="stat"><span>Saldo em aberto</span><strong id="saldoAberto">R$ 0,00</strong></div>
+      <div class="stat"><span>Qtd. dívidas</span><strong id="qtdDividas">0</strong></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Cadastro de dívida</h3>
+
+        <label>Descrição</label>
+        <input id="descricaoDivida" placeholder="Ex.: Luz" />
+
+        <label>Valor total</label>
+        <input id="valorDivida" type="number" step="0.01" placeholder="Ex.: 380" />
+
+        <label>Data</label>
+        <input id="dataDivida" type="date" />
+
+        <button class="action btn-green" onclick="salvarDivida()">Salvar dívida</button>
+      </div>
+
+      <div class="card">
+        <h3>Abatimento / Depósito</h3>
+
+        <label>Selecione a dívida</label>
+        <select id="dividaSelecionada"></select>
+
+        <label>Valor do depósito</label>
+        <input id="valorAbatimento" type="number" step="0.01" placeholder="Ex.: 50" />
+
+        <label>Observação</label>
+        <input id="obsAbatimento" placeholder="Ex.: pagamento parcial" />
+
+        <button class="action btn-yellow" onclick="adicionarAbatimento()">Abater valor</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Histórico</h3>
+      <div id="listaDividas"></div>
+    </div>
+  </div>
+
+  <script>
+    let dividas = JSON.parse(localStorage.getItem('dividas')) || [];
+
+    function salvarLocal() {
+      localStorage.setItem('dividas', JSON.stringify(dividas));
+    }
+
+    function formatar(valor) {
+      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor || 0);
+    }
+
+    function focarNovaDivida() {
+      document.getElementById('descricaoDivida').focus();
+    }
+
+    function salvarDivida() {
+      const descricao = document.getElementById('descricaoDivida').value.trim();
+      const valor = parseFloat(document.getElementById('valorDivida').value);
+      const data = document.getElementById('dataDivida').value || new Date().toISOString().slice(0,10);
+
+      if (!descricao || isNaN(valor) || valor <= 0) {
+        alert('Preencha a descrição e um valor válido.');
+        return;
+      }
+
+      dividas.push({
+        id: Date.now(),
+        descricao,
+        valorTotal: valor,
+        data,
+        abatimentos: []
+      });
+
+      salvarLocal();
+      limparCamposDivida();
+      renderizar();
+    }
+
+    function limparCamposDivida() {
+      document.getElementById('descricaoDivida').value = '';
+      document.getElementById('valorDivida').value = '';
+      document.getElementById('dataDivida').value = '';
+    }
+
+    function calcularPago(divida) {
+      return divida.abatimentos.reduce((acc, item) => acc + Number(item.valor), 0);
+    }
+
+    function calcularSaldo(divida) {
+      return divida.valorTotal - calcularPago(divida);
+    }
+
+    function adicionarAbatimento() {
+      const id = parseInt(document.getElementById('dividaSelecionada').value);
+      const valor = parseFloat(document.getElementById('valorAbatimento').value);
+      const obs = document.getElementById('obsAbatimento').value.trim();
+
+      const divida = dividas.find(d => d.id === id);
+
+      if (!divida || isNaN(valor) || valor <= 0) {
+        alert('Selecione uma dívida e informe um valor válido.');
+        return;
+      }
+
+      const saldo = calcularSaldo(divida);
+      if (valor > saldo) {
+        alert('O depósito não pode ser maior que o saldo restante.');
+        return;
+      }
+
+      divida.abatimentos.push({
+        valor,
+        obs,
+        data: new Date().toISOString().slice(0,10)
+      });
+
+      salvarLocal();
+      document.getElementById('valorAbatimento').value = '';
+      document.getElementById('obsAbatimento').value = '';
+      renderizar();
+    }
+
+    function removerDivida(id) {
+      if (confirm('Deseja excluir esta dívida?')) {
+        dividas = dividas.filter(d => d.id !== id);
+        salvarLocal();
+        renderizar();
+      }
+    }
+
+    function removerAbatimento(idDivida, indexAbatimento) {
+      const divida = dividas.find(d => d.id === idDivida);
+      if (!divida) return;
+      divida.abatimentos.splice(indexAbatimento, 1);
+      salvarLocal();
+      renderizar();
+    }
+
+    function limparTudo() {
+      if (confirm('Tem certeza que deseja apagar todos os dados?')) {
+        dividas = [];
+        salvarLocal();
+        renderizar();
+      }
+    }
+
+    function exemplo() {
+      dividas = [
+        {
+          id: Date.now(),
+          descricao: 'Luz',
+          valorTotal: 380,
+          data: new Date().toISOString().slice(0,10),
+          abatimentos: [
+            { valor: 100, obs: 'Depósito inicial', data: new Date().toISOString().slice(0,10) }
+          ]
+        }
+      ];
+      salvarLocal();
+      renderizar();
+    }
+
+    function renderizar() {
+      const lista = document.getElementById('listaDividas');
+      const select = document.getElementById('dividaSelecionada');
+
+      let totalDividas = 0;
+      let totalPago = 0;
+
+      if (dividas.length === 0) {
+        lista.innerHTML = '<p class="muted">Nenhuma dívida cadastrada.</p>';
+        select.innerHTML = '<option value="">Sem dívidas</option>';
+      } else {
+        select.innerHTML = dividas.map(d =>
+          `<option value="${d.id}">${d.descricao} - ${formatar(calcularSaldo(d))} restante</option>`
+        ).join('');
+
+        lista.innerHTML = dividas.map(divida => {
+          const pago = calcularPago(divida);
+          const saldo = calcularSaldo(divida);
+          totalDividas += divida.valorTotal;
+          totalPago += pago;
+
+          const abatimentosHtml = divida.abatimentos.length
+            ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Valor</th>
+                    <th>Obs.</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${divida.abatimentos.map((a, i) => `
+                    <tr>
+                      <td>${a.data}</td>
+                      <td>${formatar(a.valor)}</td>
+                      <td>${a.obs || '-'}</td>
+                      <td><button class="btn-red" onclick="removerAbatimento(${divida.id}, ${i})">Excluir</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            `
+            : '<p class="muted">Sem abatimentos registrados.</p>';
+
+          return `
+            <div class="card" style="margin-bottom:14px">
+              <h4>${divida.descricao}</h4>
+              <p>
+                <strong>Total:</strong> ${formatar(divida.valorTotal)}<br>
+                <strong>Pago:</strong> ${formatar(pago)}<br>
+                <strong>Saldo:</strong> ${formatar(saldo)}<br>
+                <strong>Data:</strong> ${divida.data}
+              </p>
+              <div class="actions">
+                <button class="btn-red" onclick="removerDivida(${divida.id})">Excluir dívida</button>
+              </div>
+              <div class="divider"></div>
+              ${abatimentosHtml}
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('totalDividas').innerText = formatar(totalDividas);
+      document.getElementById('totalPago').innerText = formatar(totalPago);
+      document.getElementById('saldoAberto').innerText = formatar(totalDividas - totalPago);
+      document.getElementById('qtdDividas').innerText = dividas.length;
+    }
+
+    renderizar();
+  </script>
+</body>
+</html>
